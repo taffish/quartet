@@ -1,7 +1,7 @@
 FROM mambaorg/micromamba:1.5.10-bookworm-slim
 
-ARG QUARTET_VERSION=1.2.5
-ARG QUARTET_SHA256=bebba09faf0848be44903677df0795ba0ede0315f4d15c519abc736ee81ddf6f
+ARG QUARTET_VERSION=1.3.0
+ARG QUARTET_SHA256=c9e18aefed3828c2ee1d0eecd3951bfccd9b28b7b6502fd827626b9c0d16b686
 
 USER root
 ENV DEBIAN_FRONTEND=noninteractive
@@ -34,7 +34,10 @@ USER mambauser
 RUN micromamba install -y -n base \
       -c conda-forge \
       -c bioconda \
-      "python=3.10.20" \
+      "python=3.12.13" \
+      "pip=26.1.2" \
+      "setuptools=82.0.1" \
+      "wheel=0.47.0" \
       "minimap2=2.30" \
       "unimap=0.1" \
       "mummer4=4.0.1" \
@@ -48,7 +51,7 @@ RUN micromamba install -y -n base \
       "gnuplot=6.0.4" \
  && micromamba clean -a -y
 
-ENV PATH=/opt/quartet:/opt/conda/bin:${PATH}
+ENV PATH=/opt/conda/bin:${PATH}
 ENV LD_LIBRARY_PATH=/opt/conda/lib
 ENV PYTHONNOUSERSITE=1
 ENV MPLBACKEND=Agg
@@ -65,16 +68,18 @@ RUN set -eux; \
     mkdir -p /opt/quartet; \
     tar -xzf quartet.tar.gz --strip-components=1 -C /opt/quartet; \
     chmod -R a+rX /opt/quartet; \
-    chmod 0755 /opt/quartet/quartet.py /opt/quartet/quartet_*.py; \
-    printf '%s\n' '#!/usr/bin/env bash' 'python3 /opt/quartet/quartet.py "$@"' > /usr/local/bin/quartet; \
-    chmod 0755 /usr/local/bin/quartet; \
-    ln -sf /usr/local/bin/quartet /usr/local/bin/quarTeT; \
+    python3 -m pip install --no-cache-dir --no-deps --no-build-isolation /opt/quartet; \
+    ln -sf /opt/conda/bin/quartet /usr/local/bin/quarTeT; \
     rm -rf /tmp/build
 
 RUN set -eux; \
+    python3 --version | grep -F "Python 3.12" >/dev/null; \
     quartet --help | grep -F "version ${QUARTET_VERSION}" >/dev/null; \
+    python3 -c "import quartet; print(quartet.__version__)" | grep -Fx "${QUARTET_VERSION}" >/dev/null; \
     quartet AssemblyMapper -h | grep -F "REFERENCE_GENOME" >/dev/null; \
+    quartet AssemblyMapper -h | grep -F -- "--notelo" >/dev/null; \
     quartet GapFiller -h | grep -F "DRAFT_GENOME" >/dev/null; \
+    quartet GapFiller -h | grep -F -- "--join-min-overlap" >/dev/null; \
     quartet TeloExplorer -h | grep -F "GENOME" >/dev/null; \
     quartet CentroMiner -h | grep -F "GENOME_FASTA" >/dev/null; \
     command -v minimap2 >/dev/null; \

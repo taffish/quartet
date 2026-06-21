@@ -1,7 +1,7 @@
 FROM mambaorg/micromamba:1.5.10-bookworm-slim
 
-ARG QUARTET_VERSION=1.3.0
-ARG QUARTET_SHA256=c9e18aefed3828c2ee1d0eecd3951bfccd9b28b7b6502fd827626b9c0d16b686
+ARG QUARTET_VERSION=1.3.1
+ARG QUARTET_SHA256=03a9d8b86eecc9de261b17d6297c681838759f0c16f31c44359be7247dec0e2b
 
 USER root
 ENV DEBIAN_FRONTEND=noninteractive
@@ -31,7 +31,7 @@ RUN set -eux; \
 
 USER mambauser
 
-RUN micromamba install -y -n base \
+RUN CONDA_PKGS_DIRS=/tmp/micromamba-pkgs micromamba install -y -n base \
       -c conda-forge \
       -c bioconda \
       "python=3.12.13" \
@@ -49,7 +49,8 @@ RUN micromamba install -y -n base \
       "r-rideogram=0.2.2" \
       "r-ggplot2=4.0.3" \
       "gnuplot=6.0.4" \
- && micromamba clean -a -y
+ && CONDA_PKGS_DIRS=/tmp/micromamba-pkgs micromamba clean -a -y \
+ && rm -rf /tmp/micromamba-pkgs
 
 ENV PATH=/opt/conda/bin:${PATH}
 ENV LD_LIBRARY_PATH=/opt/conda/lib
@@ -76,6 +77,8 @@ RUN set -eux; \
     python3 --version | grep -F "Python 3.12" >/dev/null; \
     quartet --help | grep -F "version ${QUARTET_VERSION}" >/dev/null; \
     python3 -c "import quartet; print(quartet.__version__)" | grep -Fx "${QUARTET_VERSION}" >/dev/null; \
+    python3 -c 'import gzip, os; seq="ACGT"*10; gzip.open("/tmp/q.fa.gz","wt").write(">chr1\n"+seq+"\n"); os.symlink("/tmp/q.fa.gz", "/tmp/q.link.fa.gz"); from quartet import util; d=util.readFastaAsDict("/tmp/q.link.fa.gz"); assert d["chr1"] == seq'; \
+    rm -f /tmp/q.fa.gz /tmp/q.link.fa.gz; \
     quartet AssemblyMapper -h | grep -F "REFERENCE_GENOME" >/dev/null; \
     quartet AssemblyMapper -h | grep -F -- "--notelo" >/dev/null; \
     quartet GapFiller -h | grep -F "DRAFT_GENOME" >/dev/null; \

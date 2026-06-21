@@ -4,7 +4,7 @@ TAFFISH wrapper for [quarTeT](https://github.com/aaranyue/quarTeT), a
 telomere-to-telomere toolkit for genome assembly finishing and chromosome
 feature analysis.
 
-This app packages upstream quarTeT `v1.3.0` as `quartet 1.3.0-r1`. The default
+This app packages upstream quarTeT `v1.3.1` as `quartet 1.3.1-r1`. The default
 TAFFISH command runs the upstream `quartet` console entry point. Command mode
 remains enabled, so the same container can also run bundled helper tools such
 as `minimap2`, `nucmer`, `tidk`, `blastn`, and `Rscript`.
@@ -14,11 +14,11 @@ Package metadata:
 ```text
 name: quartet
 command: taf-quartet
-version: 1.3.0-r1
+version: 1.3.1-r1
 kind: tool
-image: ghcr.io/taffish/quartet:1.3.0-r1
-upstream release: v1.3.0
-upstream runtime version: version 1.3.0 in the quartet help banner
+image: ghcr.io/taffish/quartet:1.3.1-r1
+upstream release: v1.3.1
+upstream runtime version: version 1.3.1 in the quartet help banner
 ```
 
 ## Quick Start
@@ -70,19 +70,20 @@ GFF3 for optional TE and gene annotations in CentroMiner. The modules write
 prefix-based FASTA, AGP, tabular reports, and optional plot files in the current
 working directory.
 
-## Version 1.3.0 Notes
+## Version 1.3.1 Notes
 
-Upstream `v1.3.0` changes the source layout from standalone scripts to an
-installable Python package and exposes `quartet` as the stable console entry
-point. This TAFFISH app follows that layout and no longer exposes the removed
-`quartet.py` / `quartet_*.py` script files as command-mode targets.
+Upstream `v1.3.1` changes gzip input behavior so gzipped FASTA and GFF inputs
+are read directly instead of being decompressed to sidecar files. This also
+fixes the upstream bug where symlinks pointing to gzipped files were not
+recognized as gzip input. The release also fixes CentroMiner handling of
+successful TRF runs across TRF return-code differences between v4.09 and v4.10.
 
-Other upstream changes included in this package:
+The `v1.3.0` layout changes are still included in this package:
 
 ```text
-AssemblyMapper adds --notelo
+quartet is the stable console entry point
+AssemblyMapper includes --notelo
 GapFiller join-mode handling is improved
-gzip inputs are decompressed to a new file instead of replacing the original
 runtime messages use Python logging
 ```
 
@@ -106,7 +107,7 @@ file, gzip, bash, GNU coreutils, and which
 ```
 
 This keeps the upstream module set usable without asking users to assemble the
-hidden helper commands manually. Python 3.12 is used because upstream `v1.3.0`
+hidden helper commands manually. Python 3.12 is used because upstream `v1.3.x`
 contains f-string syntax that fails under Python 3.10.
 
 ## Notes And Boundaries
@@ -142,7 +143,8 @@ The package smoke checks are self-contained and offline. They verify:
 ```text
 quartet help banner and module help
 Python package import and __version__
-new 1.3.0 help markers such as --notelo and --join-min-overlap
+1.3.x help markers such as --notelo and --join-min-overlap
+gzip symlink FASTA reading through the upstream utility layer
 exact conda package versions for key dependencies
 R package loading for RIdeogram and ggplot2
 TeloExplorer on a tiny telomeric FASTA
@@ -163,11 +165,11 @@ synthetic FASTA; upstream default thresholds remain unchanged for normal runs.
 
 - Project: quarTeT
 - Source: <https://github.com/aaranyue/quarTeT>
-- Packaged release: <https://github.com/aaranyue/quarTeT/releases/tag/v1.3.0>
+- Packaged release: <https://github.com/aaranyue/quarTeT/releases/tag/v1.3.1>
 - Packaged source archive:
-  <https://github.com/aaranyue/quarTeT/archive/refs/tags/v1.3.0.tar.gz>
+  <https://github.com/aaranyue/quarTeT/archive/refs/tags/v1.3.1.tar.gz>
 - Source archive SHA256:
-  `c9e18aefed3828c2ee1d0eecd3951bfccd9b28b7b6502fd827626b9c0d16b686`
+  `03a9d8b86eecc9de261b17d6297c681838759f0c16f31c44359be7247dec0e2b`
 - Upstream license: `MIT`
 - Citation: Lin et al. 2023, *Horticulture Research*
 - DOI: <https://doi.org/10.1093/hr/uhad127>
@@ -177,8 +179,8 @@ synthetic FASTA; upstream default thresholds remain unchanged for normal runs.
 
 ```sh
 taf check
-docker build --platform linux/amd64 -t ghcr.io/taffish/quartet:1.3.0-r1 -f docker/Dockerfile .
-docker build --platform linux/arm64 -t ghcr.io/taffish/quartet:1.3.0-r1-arm64-test -f docker/Dockerfile .
+docker build --platform linux/amd64 -t ghcr.io/taffish/quartet:1.3.1-r1 -f docker/Dockerfile .
+docker build --platform linux/arm64 -t ghcr.io/taffish/quartet:1.3.1-r1-arm64-test -f docker/Dockerfile .
 taf build
 taf publish --build --release --dry-run
 ```
@@ -186,4 +188,4 @@ taf publish --build --release --dry-run
 ## License
 
 The TAFFISH packaging files are licensed under Apache-2.0. Upstream quarTeT
-`v1.3.0` declares the MIT License.
+`v1.3.1` declares the MIT License.

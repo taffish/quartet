@@ -1,4 +1,4 @@
-quartet - TAFFISH wrapper for quarTeT 1.3.0
+quartet - TAFFISH wrapper for quarTeT 1.3.1
 
 Usage:
   taf-quartet --help
@@ -57,7 +57,7 @@ Container contents:
   The image installs upstream quarTeT as the Python package console command
   quartet. It also includes minimap2, unimap, MUMmer4, TRF, CD-HIT, BLAST+,
   tidk, gnuplot, R, RIdeogram, ggplot2, file, gzip, bash, GNU coreutils,
-  and which. Python 3.12 is used because quarTeT 1.3.0 syntax does not run
+  and which. Python 3.12 is used because quarTeT 1.3.x syntax does not run
   under Python 3.10.
 
 Input and output notes:
@@ -66,11 +66,12 @@ Input and output notes:
   directory with the requested prefix. Use separate working directories
   or distinct prefixes for parallel jobs.
 
-Version 1.3.0 notes:
-  Upstream now provides the quartet console entry point. AssemblyMapper adds
-  --notelo, GapFiller join-mode handling was improved, gzip inputs are copied
-  to a decompressed file instead of replacing the original, and logging now
-  uses Python logging.
+Version 1.3.1 notes:
+  Upstream now reads gzipped FASTA/GFF inputs directly instead of creating
+  decompressed sidecar files, including symlinks to gzipped files. CentroMiner
+  also handles successful TRF runs across TRF v4.09/v4.10 return-code
+  differences. The quartet console entry point, AssemblyMapper --notelo,
+  GapFiller join-mode improvements, and logging changes from 1.3.0 remain.
 
 Plotting:
   Plotting dependencies are bundled. Use --noplot when figures are not
@@ -82,12 +83,7 @@ Platforms:
   Native container builds are declared for linux/amd64 and linux/arm64.
 
 License and citation:
-  Upstream quarTeT 1.3.0 declares the MIT License. Citation:
+  Upstream quarTeT 1.3.1 declares the MIT License. Citation:
   Lin et al. 2023, Horticulture Research.
   DOI: 10.1093/hr/uhad127
   PMID: 37560017
-
-Smoke:
-  Smoke tests cover the version/help banner, Python package import, exact
-  dependency package versions, R package loading, TeloExplorer, AssemblyMapper,
-  GapFiller, CentroMiner, and the MUMmer helper path on tiny offline inputs.

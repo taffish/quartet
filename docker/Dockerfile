@@ -1,11 +1,9 @@
-FROM mambaorg/micromamba:1.5.10-bookworm-slim
-
-ARG QUARTET_VERSION=1.3.1
-ARG QUARTET_SHA256=03a9d8b86eecc9de261b17d6297c681838759f0c16f31c44359be7247dec0e2b
+FROM mambaorg/micromamba:1.5.10-bookworm-slim@sha256:e3797091302382ea841498bc93a7b0a50f7c1448333d5e946d2d1608d0c5f43d
 
 USER root
 ENV DEBIAN_FRONTEND=noninteractive
 
+# Signed Bookworm repositories roll. Compare installed versions on rebuild.
 RUN set -eux; \
     for attempt in 1 2 3 4 5 6; do \
       if apt-get -o Acquire::Retries=3 update \
@@ -31,7 +29,15 @@ RUN set -eux; \
 
 USER mambauser
 
-RUN CONDA_PKGS_DIRS=/tmp/micromamba-pkgs micromamba install -y -n base \
+# Keep the released solver and direct versions. Recheck channel metadata and
+# /opt/conda/conda-meta on rebuild. Retain package notices before cache cleanup.
+# Older libmamba can fail spawning link scripts with a high NOFILE limit
+# (mamba-org/mamba#2501). Limit only this build step, never the runtime.
+RUN set -e; \
+    limit="$(ulimit -n)"; echo "Build NOFILE before: $limit"; \
+    if [ "$limit" = unlimited ] || [ "$limit" -ge 1048576 ]; then ulimit -n 65536; fi; \
+    echo "Build NOFILE during install: $(ulimit -n)"; \
+    CONDA_PKGS_DIRS=/tmp/micromamba-pkgs micromamba install -y -n base \
       -c conda-forge \
       -c bioconda \
       "python=3.12.13" \
@@ -49,6 +55,14 @@ RUN CONDA_PKGS_DIRS=/tmp/micromamba-pkgs micromamba install -y -n base \
       "r-rideogram=0.2.2" \
       "r-ggplot2=4.0.3" \
       "gnuplot=6.0.4" \
+ && ( set -e; for pkg in /tmp/micromamba-pkgs/*; do \
+        if [ -d "$pkg/info" ]; then \
+          dst="/opt/conda/share/quartet-notices/${pkg##*/}"; mkdir -p "$dst"; \
+          for member in licenses about.json; do \
+            if [ -e "$pkg/info/$member" ]; then cp -R "$pkg/info/$member" "$dst/"; fi; \
+          done; \
+        fi; \
+      done ) \
  && CONDA_PKGS_DIRS=/tmp/micromamba-pkgs micromamba clean -a -y \
  && rm -rf /tmp/micromamba-pkgs
 
@@ -60,6 +74,10 @@ ENV MPLBACKEND=Agg
 USER root
 
 WORKDIR /tmp/build
+
+# Stop on archive drift. Reconcile tag, commit and file hashes before repinning.
+ARG QUARTET_VERSION=1.3.2
+ARG QUARTET_SHA256=eafa807647193266711d8e4be77fbbb73eb9513c129624fa2b914b1f770f7435
 
 RUN set -eux; \
     curl --retry 5 --retry-delay 2 --retry-all-errors -fsSL \
@@ -115,7 +133,7 @@ RUN set -eux; \
     test -s smoke.telo.info; \
     grep -F "chr1" smoke.telo.info >/dev/null; \
     cd /; \
-    rm -rf /tmp/taf-quartet-check
+    rm -rf /tmp/taf-quartet-check /tmp/taf-quartet-telo.log
 
 WORKDIR /root
 
@@ -124,3 +142,6 @@ CMD ["/bin/bash"]
 
 ENV TAFFISH_ENV=TAFFISH
 ENV TAFFISH_NAME=quartet
+
+# Keep the notices with the image when the source checkout is absent.
+COPY --chmod=0644 docs/THIRD-PARTY-NOTICES.txt /opt/quartet/THIRD-PARTY-NOTICES.txt

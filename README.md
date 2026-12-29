@@ -1,13 +1,39 @@
-# quartet 1.3.2-r1
+# quarTeT
 
-This TAFFISH tool runs the unmodified [quarTeT 1.3.2 console program](https://github.com/aaranyue/quarTeT/tree/v1.3.2).
-The versioned launcher is `taf-quartet-v1.3.2-r1`. The shorter command
-selects the active installation. Command mode and piping stay enabled.
-The wrapper adds no module options.
+quarTeT scaffolds contigs, fills assembly gaps and locates telomeric repeats and candidate centromeres.
 
-## Install and check
+> If you use TAFFISH in your research, please [cite the TAFFISH paper](https://doi.org/10.1093/bioinformatics/btag825).
 
-Once the package is available in your index, install this release and check
+**TAFFISH Tool** · `quartet` · `1.3.2-r1` · [Upstream](https://github.com/aaranyue/quarTeT) · [TAFFISH Hub](https://taffish.github.io/en/apps/quartet/1.3.2-r1/)
+
+**[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
+
+## Installation
+
+New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
+
+Container platforms: `linux/amd64`, `linux/arm64`.
+
+```sh
+taf update
+taf install quartet 1.3.2-r1
+```
+
+## Quick Start
+
+Copy `reference.fa` and `phased_contigs.fa` to a fresh writable directory and keep separate backups because output files can overwrite inputs.
+
+```sh
+taf-quartet-v1.3.2-r1 quartet AssemblyMapper -r reference.fa -q phased_contigs.fa -p Q -t 8 --noplot
+```
+
+Check `Q.draftgenome.fasta` and `Q.draftgenome.agp` for the draft sequence and its layout.
+
+## Usage
+
+### Install and check
+
+Install this release and check
 the wrapper and the upstream banner separately.
 
 ```sh
@@ -24,7 +50,17 @@ instead. `--` ends wrapper option handling and preserves command dispatch.
 upstream help banner to read its version. The upstream CLI rejects
 `quartet --version` as an unknown module.
 
-## Commands and outputs
+### TAFFISH help
+
+```sh
+taf-quartet-v1.3.2-r1 --help
+```
+
+See [this release on TAFFISH Hub](https://taffish.github.io/en/apps/quartet/1.3.2-r1/) for the original help and, where available, structured guides, parameters and command previews.
+
+## Inputs and Outputs
+
+### Commands and outputs
 
 Choose **one command per fresh, writable directory**. Place the named inputs
 in that directory. Keep a backup outside it. Avoid spaces and shell characters
@@ -70,19 +106,7 @@ The examples use `Q` as the prefix and request eight threads where
 A fresh CentroMiner candidate file may have only headers. Check the
 annotations against the source rows as described below.
 
-## What changed in GapFiller
-
-The [upstream release](https://github.com/aaranyue/quarTeT/releases/tag/v1.3.2)
-changes how competing results are selected. In this version the implementation
-weights each side's identity by its **matched-base count** for a fill.
-For a join it divides the matched count in the selected overlap by the
-configured flank length. A fill takes priority over a join. A later score of
-the same type must be strictly higher to replace the earlier choice.
-The two types of `CloserIdentity` are therefore different measures.
-`--joinonly` also needs `--enablejoin`. Upstream marks join mode unstable.
-Check the detail rows, FASTA and AGP together before using the result.
-
-## What to check before using a result
+### What to check before using a result
 
 These are behaviors of the packaged upstream release on small synthetic
 files. Exit status alone cannot establish that a file is current or complete.
@@ -180,8 +204,37 @@ files. Exit status alone cannot establish that a file is current or complete.
   can still write `<prefix>.draftgenome_map_ref.png` and replace an earlier
   image. Keep earlier plots outside the working directory.
 
+## Technical Details
 
-## Runtime and coverage
+Release: [v1.3.2-r1](https://github.com/taffish/quartet/tree/v1.3.2-r1) · [Package manifest](https://github.com/taffish/quartet/blob/65190e16530d6f993de27c7f1be54387132d5483/taffish.toml) · Image: `ghcr.io/taffish/quartet:1.3.2-r1`
+
+<details>
+<summary>Package overview</summary>
+
+This TAFFISH tool runs the unmodified [quarTeT 1.3.2 console program](https://github.com/aaranyue/quarTeT/tree/v1.3.2).
+The versioned launcher is `taf-quartet-v1.3.2-r1`. The shorter command
+selects the active installation. Command mode and piping stay enabled.
+The wrapper adds no module options.
+
+</details>
+
+<details>
+<summary>What changed in GapFiller</summary>
+
+The [upstream release](https://github.com/aaranyue/quarTeT/releases/tag/v1.3.2)
+changes how competing results are selected. In this version the implementation
+weights each side's identity by its **matched-base count** for a fill.
+For a join it divides the matched count in the selected overlap by the
+configured flank length. A fill takes priority over a join. A later score of
+the same type must be strictly higher to replace the earlier choice.
+The two types of `CloserIdentity` are therefore different measures.
+`--joinonly` also needs `--enablejoin`. Upstream marks join mode unstable.
+Check the detail rows, FASTA and AGP together before using the result.
+
+</details>
+
+<details>
+<summary>Runtime and coverage</summary>
 
 Use a local image of `ghcr.io/taffish/quartet:1.3.2-r1` or the corresponding
 SIF. Choose one backend for a given invocation.
@@ -219,7 +272,10 @@ output. The examples and regression checks use artificial files. They
 check invocation, writes and selected fields. No biological conclusions
 or production performance measurements follow from these checks.
 
-## Image contents
+</details>
+
+<details>
+<summary>Image contents</summary>
 
 The image installs the bundled upstream source with Python 3.12.13 and
 retains the `quarTeT` console alias. Helper commands include
@@ -238,7 +294,15 @@ Both images provide `file`, `gzip`, Bash, `which` and GNU coreutils. The Conda d
 `annotate` executable found in the image. The libgd tool of that name is
 not available there.
 
-## Sources and notices
+</details>
+
+## License and Citation
+
+TAFFISH packaging: `Apache-2.0`.
+
+Upstream license information: MIT.
+
+### Sources and notices
 
 - [quarTeT v1.3.2 source](https://github.com/aaranyue/quarTeT/tree/eebc6cde80e72e6e707ac04a4b320bf6432b7520)
 - [Source archive](https://github.com/aaranyue/quarTeT/archive/refs/tags/v1.3.2.tar.gz) with SHA256 `eafa807647193266711d8e4be77fbbb73eb9513c129624fa2b914b1f770f7435`
@@ -252,3 +316,7 @@ file is in `/opt/quartet/THIRD-PARTY-NOTICES.txt`. Inspect
 `/opt/conda/conda-meta/` and `/opt/conda/share/quartet-notices/` for the
 specific platform builds. Channel metadata and system packages can
 change on a rebuild. Recheck those records and the commands above.
+
+### Citing TAFFISH
+
+Han K et al. [TAFFISH: shell-native command-level reproducibility for bioinformatics](https://doi.org/10.1093/bioinformatics/btag825). *Bioinformatics*. 2026;42(12):btag825.

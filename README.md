@@ -8,6 +8,17 @@ quarTeT scaffolds contigs, fills assembly gaps and locates telomeric repeats and
 
 **[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
+## What's Included
+
+quarTeT 1.3.2 provides `quartet` and its alias `quarTeT`. Both accept the modules `AssemblyMapper`, `GapFiller`, `TeloExplorer` and `CentroMiner`.
+
+- Alignment helpers include `minimap2`, `unimap` and `nucmer`.
+- Repeat and telomere tools include `trf` and `tidk`.
+
+AssemblyMapper can overwrite inputs even without the overwrite option. CentroMiner can leave incomplete results after a successful exit and can reverse coordinates and strand in repeat annotations.
+
+AssemblyMapper with `--groupcontig` removes the entire previous directory ending in `.groupcontig`. GapFiller can exit successfully even when its report and output disagree.
+
 ## Installation
 
 New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.

@@ -8,7 +8,7 @@ quarTeT is developed by the [quarTeT project](https://github.com/aaranyue/quarTe
 
 **TAFFISH Tool** · `quartet` · `1.3.2-r1`
 
-📖 **Usage guide** — Explore commands and parameters on [TAFFISH Hub](https://taffish.github.io/en/apps/quartet/1.3.2-r1/).\
+📖 **Usage guide** — See how to install and use this version on [TAFFISH Hub](https://taffish.github.io/en/apps/quartet/1.3.2-r1/).\
 📦 **Container images** — Available on [Docker Hub](https://hub.docker.com/r/taffish/quartet) and [GHCR](https://github.com/taffish/quartet/pkgs/container/quartet).
 
 **[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**

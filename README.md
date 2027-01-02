@@ -2,9 +2,14 @@
 
 quarTeT scaffolds contigs, fills assembly gaps and locates telomeric repeats and candidate centromeres.
 
-> If you use TAFFISH in your research, please [cite the TAFFISH paper](https://doi.org/10.1093/bioinformatics/btag825).
+quarTeT is developed by the [quarTeT project](https://github.com/aaranyue/quarTeT). [TAFFISH](https://taffish.com) maintains this package and its container images.
 
-**TAFFISH Tool** · `quartet` · `1.3.2-r1` · [Upstream](https://github.com/aaranyue/quarTeT) · [TAFFISH Hub](https://taffish.github.io/en/apps/quartet/1.3.2-r1/)
+> If you find TAFFISH useful in your research, please [cite our paper](https://doi.org/10.1093/bioinformatics/btag825).
+
+**TAFFISH Tool** · `quartet` · `1.3.2-r1`
+
+📖 **Usage guide** — Explore commands and parameters on [TAFFISH Hub](https://taffish.github.io/en/apps/quartet/1.3.2-r1/).\
+📦 **Container images** — Available on [Docker Hub](https://hub.docker.com/r/taffish/quartet) and [GHCR](https://github.com/taffish/quartet/pkgs/container/quartet).
 
 **[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
